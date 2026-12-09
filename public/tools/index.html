@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>40X0 Training Tools</title>
+<meta name="description" content="40X0 Training's coaching tools in one app: a home screen with the Limiting Lift Calculator and the 1RM and Load Planner, plus a three dot menu to switch between them. White, slate and bumper blue with square corners, built for a phone in the gym.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: a coach's toolbox, direct and calm.
+   IDEA: the training log sheet: grey section rows, slate header cells, bumper blue tags.
+   PICTURE: three big tool tiles on the home screen; each tool fills the screen below a slim bar.
+   COLOUR and TYPE: white, slate #2F3B4A, slate tinted panels, bumper blue #A9CDF4; Bebas Neue heads, Barlow text.
+   LAYOUT: fixed top bar with menu, then one full height view: home or a tool. */
+:root{--bg:#FFFFFF;--s1:#F2F4F6;--s2:#E3E8ED;--line:#C9D1D9;--ink:#2F3B4A;--on:#FFFFFF;--muted:#56616E;--dim:#9AA0A6;--blue:#A9CDF4;
+--display:'Bebas Neue','Oswald',Impact,sans-serif;--body:'Barlow','Helvetica Neue',Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--body)}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.shell{height:100%;display:flex;flex-direction:column}
+.topbar{flex:0 0 auto;display:flex;align-items:center;gap:10px;height:50px;padding:0 6px 0 16px;border-bottom:1px solid var(--line);background:var(--bg);position:relative;z-index:30}
+.mark{font-family:var(--display);font-size:24px;letter-spacing:2px;background:none;border:0;padding:2px 0 0;color:var(--ink)}
+.where{flex:1;font-size:10px;letter-spacing:2.2px;text-transform:uppercase;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{width:44px;height:44px;border:0;background:none;display:grid;place-items:center;color:var(--ink)}
+.dots[aria-expanded="true"]{background:var(--s2)}
+.scrim{position:fixed;inset:0;z-index:25;background:rgba(47,59,74,.25)}
+.menu{position:absolute;top:50px;right:6px;width:min(300px,calc(100vw - 32px));z-index:31;background:var(--bg);border:1.5px solid var(--ink);box-shadow:0 12px 30px rgba(47,59,74,.2);display:flex;flex-direction:column}
+.menu button{display:flex;align-items:center;gap:12px;padding:13px 14px;border:0;border-bottom:1px solid var(--line);background:var(--bg);text-align:left;font:600 15px var(--body);min-height:48px}
+.menu button:last-child{border-bottom:0}
+.menu button.on{background:var(--s2)}
+.menu button.on::after{content:"Open";margin-left:auto;font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.mtag{font-family:var(--display);font-size:16px;letter-spacing:1px;background:var(--blue);padding:2px 7px 0;min-width:32px;text-align:center}
+.mtag.home{background:var(--ink);color:var(--on);display:flex;align-items:center;justify-content:center;height:22px;padding:0}
+.view{flex:1;min-height:0;position:relative}
+.view iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:var(--bg)}
+</style>
+<div class="shell">
+  <div class="topbar">
+    <button class="mark" id="homebtn" aria-label="Home">40X0</button>
+    <span class="where" id="where"></span>
+    <button class="dots" id="dots" aria-label="Switch tool" aria-expanded="false" aria-controls="menu">
+      <svg width="20" height="4" viewBox="0 0 20 4" aria-hidden="true"><circle cx="2" cy="2" r="2" fill="currentColor"/><circle cx="10" cy="2" r="2" fill="currentColor"/><circle cx="18" cy="2" r="2" fill="currentColor"/></svg>
+    </button>
+    <nav class="menu" id="menu" hidden>
+      <button data-tool="home"><span class="mtag home"><svg width="14" height="13" viewBox="0 0 14 13" aria-hidden="true"><path d="M1 6.5 L7 1 L13 6.5 M3 5 V12 H11 V5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></span>Home</button>
+      <button data-tool="limiting"><span class="mtag">01</span>Limiting Lift Calculator</button>
+      <button data-tool="planner"><span class="mtag">02</span>1RM &amp; Load Planner</button>
+    </nav>
+  </div>
+  <div class="scrim" id="scrim" hidden></div>
+
+<style>
+#v-home{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.home{max-width:520px;margin:0 auto;padding:26px 16px 32px;display:flex;flex-direction:column;gap:22px}
+.hbrand{font-size:10px;letter-spacing:3.5px;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.home h1{font-family:var(--display);font-weight:400;font-size:64px;line-height:.88;letter-spacing:2px;margin:8px 0 10px}
+.lede{margin:0;color:var(--muted);font-size:16px;line-height:1.45;max-width:34ch}
+.tiles{display:flex;flex-direction:column;gap:12px}
+.tile{display:flex;align-items:center;gap:14px;width:100%;padding:18px 14px 16px;text-align:left;background:var(--s2);border:0;border-bottom:3px solid var(--ink);transition:transform .1s}
+.tile:active{transform:scale(.99)}
+.ttag{font-family:var(--display);font-size:30px;line-height:1;background:var(--blue);padding:6px 9px 2px;flex-shrink:0}
+.tbody{flex:1;display:flex;flex-direction:column;gap:3px}
+.tbody b{font-family:var(--display);font-weight:400;font-size:27px;line-height:1;letter-spacing:1.2px}
+.tbody small{font-size:13.5px;color:var(--muted);line-height:1.35}
+.tarrow{font-family:var(--display);font-size:26px;flex-shrink:0}
+.hfoot{font-size:10px;letter-spacing:4px;text-transform:uppercase;font-weight:700;color:var(--dim);text-align:center;margin-top:8px}
+</style>
+  <section class="view" id="v-home">
+    <div class="home">
+      <div>
+        <div class="hbrand">40X0 Training</div>
+        <h1>Move<br>Better</h1>
+        <p class="lede">Find the limiting lift, then plan the loads.</p>
+      </div>
+      <div class="tiles">
+        <button class="tile" data-tool="limiting"><span class="ttag">01</span><span class="tbody"><b>Limiting Lift Calculator</b><small>Compare each lift to its mother lift and find the weak link.</small></span><span class="tarrow">→</span></button>
+        <button class="tile" data-tool="planner"><span class="ttag">02</span><span class="tbody"><b>1RM &amp; Load Planner</b><small>Estimate the 1RM, then build sets, reps and the phase plan.</small></span><span class="tarrow">→</span></button>
+      </div>
+      <div class="hfoot">40X0 Training · Move Better</div>
+    </div>
+  </section>
+  <section class="view" id="v-limiting" hidden><iframe title="Limiting Lift Calculator" data-src="limiting.html"></iframe></section>
+  <section class="view" id="v-planner" hidden><iframe title="1RM and Load Planner" data-src="planner.html"></iframe></section>
+</div>
+
+<script>
+{
+const NAMES = { home: "", limiting: "Limiting Lift Calculator", planner: "1RM & Load Planner" };
+const menu = document.getElementById("menu"), dots = document.getElementById("dots"), scrim = document.getElementById("scrim");
+function toggleMenu(open) {
+  menu.hidden = !open; scrim.hidden = !open;
+  dots.setAttribute("aria-expanded", open ? "true" : "false");
+  if (open) (menu.querySelector("button.on") || menu.querySelector("button")).focus({ preventScroll: true });
+}
+function show(tool) {
+  if (!(tool in NAMES)) tool = "home";
+  Object.keys(NAMES).forEach(k => {
+    const v = document.getElementById("v-" + k); v.hidden = k !== tool;
+    // Each tool loads the first time it is opened, then keeps its place while you switch around.
+    const f = v.querySelector("iframe"); if (k === tool && f && !f.src) f.src = f.dataset.src;
+  });
+  document.getElementById("where").textContent = NAMES[tool];
+  menu.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.dataset.tool === tool));
+  toggleMenu(false);
+  if (location.hash.slice(1) !== (tool === "home" ? "" : tool)) {
+    try { history.replaceState(null, "", tool === "home" ? location.pathname + location.search : "#" + tool); } catch (e) {}
+  }
+}
+document.getElementById("homebtn").addEventListener("click", () => show("home"));
+dots.addEventListener("click", () => toggleMenu(menu.hidden));
+scrim.addEventListener("click", () => toggleMenu(false));
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !menu.hidden) { toggleMenu(false); dots.focus(); } });
+document.querySelectorAll("[data-tool]").forEach(b => b.addEventListener("click", () => show(b.dataset.tool)));
+window.addEventListener("hashchange", () => show(location.hash.slice(1) || "home"));
+show(location.hash.slice(1) || "home");
+}
+</script>
+</body>
+</html>

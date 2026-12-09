@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>40X0 Load Planner</title>
+<meta name="description" content="Full mockup of the 40X0 1RM and Load Planner for coaches. Pick a lift from a swipeable row, enter a top set or known 1-rep max, set sets and reps or a complex rep scheme, and get a three or four week phase plan with warm-ups, step loading and plates per side. Add several exercises per session and copy or email the plan. White, slate grey and bumper blue with square corners.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+/* VOICE: a coach's working tool, calm and exact.
+   IDEA: the training log sheet; grey section rows, black header cells, mint level cells.
+   PICTURE: the phase plan table that steps 01 and 02 build.
+   COLOUR and TYPE: white, slate grey panels, slate bars, bumper blue; Bebas Neue numbers and heads, Barlow labels.
+   LAYOUT: one phone-width column: header, exercises, steps 01 to 03, actions. */
+:root{--bg:#FFFFFF;--s1:#F2F4F6;--s2:#E3E8ED;--line:#C9D1D9;--ink:#2F3B4A;--on:#FFFFFF;--muted:#56616E;--dim:#9AA0A6;--mint:#A9CDF4;--deep:#1E4B7A;
+--display:'Bebas Neue','Oswald',Impact,sans-serif;--body:'Barlow','Helvetica Neue',Arial,sans-serif;color-scheme:light}
+*{box-sizing:border-box;min-width:0;border-radius:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--s1);color:var(--ink);font:15px/1.45 var(--body);overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.phone{max-width:440px;margin:16px auto 40px;background:var(--bg);border:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:10px;background:var(--s2);border-bottom:3px solid var(--ink);padding:8px 10px 6px}
+.bar .n{font-family:var(--display);font-size:26px;line-height:1;background:var(--mint);padding:3px 7px 0}
+.bar h2{font-family:var(--display);font-weight:400;font-size:24px;letter-spacing:1px;line-height:1;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}
+.wrap{padding:16px;display:flex;flex-direction:column;gap:6px}
+.lab{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;color:var(--muted);margin:0 0 6px}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none;margin-bottom:10px}
+.chips::-webkit-scrollbar{display:none}
+.chipwrap{position:relative;margin-bottom:10px}
+.chipwrap .chips{margin-bottom:0;scroll-behavior:smooth}
+.arr{position:absolute;top:0;height:40px;width:44px;border:0;cursor:pointer;color:var(--on);display:flex;align-items:center;z-index:2;padding:0}
+.arr.l{left:0;justify-content:flex-start;background:linear-gradient(90deg,var(--bg) 55%,rgba(255,255,255,0))}
+.arr.r{right:0;justify-content:flex-end;background:linear-gradient(270deg,var(--bg) 55%,rgba(255,255,255,0))}
+.arr svg{background:var(--ink);width:30px;height:30px;padding:6px}
+.arr:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.chip{flex:none;border:1px solid var(--line);background:var(--bg);padding:8px 12px;font:500 14px var(--body);min-height:40px;white-space:nowrap;cursor:pointer;scroll-snap-align:start;color:var(--ink)}
+.chip.on{background:var(--ink);border-color:var(--ink);color:var(--on)}
+.chip:focus-visible,.seg button:focus-visible,.acc>button:focus-visible,.mini:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.txt{width:100%;border:1px solid var(--line);background:var(--bg);font:16px var(--body);padding:10px 12px;margin:-4px 0 10px;color:var(--ink)}
+.txt:focus{outline:0;border-color:var(--ink)}
+
+.card{position:relative;background:var(--s1);border:1px solid var(--line);padding:32px 12px 14px;transition:opacity .2s}
+.card.off{opacity:.45}
+.card .t{position:absolute;top:8px;left:10px;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.card .clr{position:absolute;top:5px;right:6px;border:0;background:none;font:600 12px var(--body);color:var(--muted);padding:4px 6px;cursor:pointer;min-height:28px}
+.card .clr:hover{color:var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px}
+.row.one{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.row .fld{width:100%}
+.times{font-family:var(--display);font-size:20px;color:var(--dim);line-height:1}
+
+.fld{position:relative;display:flex;align-items:baseline;justify-content:center;background:var(--bg);border:1px solid var(--line);height:66px;padding:0 12px;cursor:text}
+.fld:focus-within{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.fld input{border:0;outline:0;background:transparent;font-family:var(--display);font-size:42px;letter-spacing:1px;color:var(--ink);text-align:center;padding:6px 0 0;align-self:center;width:100%;flex:none;max-width:100%}
+.fld input::placeholder{color:#C3C7CC;opacity:1;font-size:34px;letter-spacing:2px}
+.fld input:placeholder-shown{text-align:center;padding:2px 0 0}
+.fld input:placeholder-shown + .sfx{display:none}
+.fld .sfx{font-family:var(--display);font-size:16px;letter-spacing:1px;color:var(--dim);margin-left:5px;align-self:center;padding-top:10px}
+
+
+.drop{border:1px solid var(--line);background:var(--s1);margin-top:6px;transition:opacity .2s}
+.drop.off{opacity:.45}
+.drop-h{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;background:none;padding:0 12px;min-height:46px;cursor:pointer;color:var(--ink);font:700 12px var(--body);letter-spacing:1.6px;text-transform:uppercase}
+.drop-h svg{flex:none;transition:transform .2s}
+.drop-h[aria-expanded="true"] svg{transform:rotate(180deg)}
+.drop-h:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.drop-b{position:relative;padding:8px 12px 14px;border-top:1px solid var(--line)}
+.drop-b .clr{position:absolute;top:-38px;right:40px;border:0;background:none;font:600 12px var(--body);color:var(--muted);padding:4px 6px;cursor:pointer;min-height:28px}
+.or{display:flex;align-items:center;gap:10px;font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;font-weight:700;color:var(--dim);padding:4px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.hint{font-size:12.5px;color:var(--muted);margin:4px 0 0}
+.hint:empty{display:none}
+
+.result{margin-top:10px;background:var(--ink);color:var(--on);padding:12px 12px 14px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.result .k{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700;color:#B9BEC4}
+.result .v{font-family:var(--display);font-size:52px;line-height:1;letter-spacing:1px}
+.result .v small{font-size:17px;color:#B9BEC4;margin-left:3px}
+.result.empty .v{color:#6B6F74}
+.result.empty .v small{display:none}
+.result .sub{font-size:12.5px;color:#B9BEC4;min-height:18px}
+
+/* section 3 */
+.bar .from{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:600;white-space:nowrap}
+.bar.wrapb{flex-wrap:wrap;row-gap:8px}
+.bctl{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.sg{display:inline-flex}
+.sg button{border:1px solid var(--ink);background:var(--bg);color:var(--ink);font:700 11px var(--body);letter-spacing:.5px;text-transform:uppercase;padding:0 9px;height:32px;cursor:pointer}
+.sg button+button{border-left:0}
+.sg button.on{background:var(--ink);color:var(--on)}
+.sg button:focus-visible,.wkb:focus-visible,.pb:focus-visible,.wub:focus-visible,.btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.wkb{border:1px solid var(--ink);background:var(--bg);color:var(--ink);font:700 11px var(--body);letter-spacing:.5px;text-transform:uppercase;padding:0 10px;height:32px;cursor:pointer;white-space:nowrap}
+.setrow{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.setrow .lab{margin-bottom:5px}
+.setrow .wkb{margin-left:auto}
+.divider{height:0;border:0;border-top:1px solid var(--line);margin:8px -16px 6px}
+.tw{overflow-x:auto}
+.pg{display:grid;gap:1px;background:var(--line);border:1px solid var(--line)}
+.pg>div{background:var(--bg);padding:7px 4px;text-align:center}
+.pg .lc{background:var(--s1);text-align:left;padding-left:6px;padding-right:2px;font-size:9.5px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:var(--muted);display:flex;flex-direction:column;justify-content:center}
+.pg .lc i{font-style:normal;font-weight:600;letter-spacing:.5px;color:var(--ink)}
+.pg .hd{background:var(--ink);color:var(--on);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:9px 4px}
+.pg .hd .wk{font-family:var(--display);font-size:21px;letter-spacing:1px;line-height:1}
+.pg .hd .tg{font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:#B9BEC4}
+.ctl{display:flex;align-items:center;gap:4px}
+.pb{width:26px;height:26px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.12);color:#fff;font-size:15px;line-height:1;padding:0;cursor:pointer}
+.ctl .pct{font-size:12px;font-weight:700;min-width:40px;font-variant-numeric:tabular-nums}
+.hd .pb{width:22px;height:22px;font-size:13px}
+.hd .ctl{gap:2px}
+.hd .ctl .pct{min-width:34px;font-size:11.5px}
+.pg .v{font-family:var(--display);font-size:22px;letter-spacing:.5px;font-variant-numeric:tabular-nums}
+/* Right-align each load in a same-width box centered in its cell, so the unit lines up down every column */
+.pg>div>.v{display:inline-block;text-align:right;white-space:nowrap}
+.pg .v small{font-size:12px;color:var(--dim);margin-left:2px}
+.pg .topc{background:var(--mint)}
+.pg .topc .v{font-weight:700;-webkit-text-stroke:.7px currentColor}
+.pg .topc small{color:var(--ink);font-weight:700;-webkit-text-stroke:.3px currentColor}
+.pg .tt{font-size:9px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;color:var(--deep)}
+.pg .wu{background:var(--mint)}
+.pg .wu .v{color:var(--ink)}
+.pg .wu .v small{color:var(--deep)}
+.pg .plc{font-size:11.5px;font-variant-numeric:tabular-nums;display:flex;align-items:center;justify-content:center}
+.sets .pb{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.sets .n{font-family:var(--display);font-size:21px;min-width:16px}
+.wub{border:1px solid rgba(255,255,255,.35);background:transparent;color:#ddd;font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:700;padding:4px 7px;cursor:pointer}
+.wub.on{background:var(--mint);color:#111;border-color:var(--mint)}
+/* corner controls (layout 2) */
+.pg .corner{background:var(--s1);padding:7px 4px;justify-content:center;display:flex;flex-direction:column;gap:4px;align-items:stretch;text-align:left}
+.corner .cl{font-size:8.5px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.corner .sg button{height:24px;padding:0;font-size:9.5px;letter-spacing:.3px;flex:1;min-width:0}
+.corner .sg{display:flex}
+.corner .wkb{height:24px;padding:0 2px;font-size:9px;letter-spacing:.3px;margin-top:3px}
+.note{font-size:12px;color:var(--muted);margin:8px 0 0}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.btn{border:1.5px solid var(--ink);background:var(--ink);color:var(--on);font-family:var(--display);font-size:19px;letter-spacing:1.2px;padding:10px 8px 8px;min-height:46px;cursor:pointer}
+.btn.alt{background:var(--bg);color:var(--ink)}
+.btn small{display:block;font-family:var(--body);font-size:11px;letter-spacing:0;opacity:.75}
+.samp{font-size:11.5px;color:var(--dim);margin:0 0 8px}
+
+/* section 2 */
+.sec2{border-top:1px solid var(--line);margin-top:6px}
+.seg{display:inline-flex;margin-left:auto;flex:none}
+.seg button{border:1px solid var(--ink);background:var(--bg);color:var(--ink);font:700 10.5px var(--body);letter-spacing:.5px;text-transform:uppercase;padding:0 8px;height:30px;cursor:pointer}
+.seg button+button{border-left:0}
+.seg button.on{background:var(--ink);color:var(--on)}
+.help{font-size:12.5px;color:var(--muted);margin:0 0 4px}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.slot.fld{height:66px;padding:0 6px}
+.slot.fld input{font-size:32px;padding-top:14px}
+.slot.fld input::placeholder{color:transparent}
+.slot.fld .sfx{font-size:12px;margin-left:3px;padding-top:22px}
+.slot .ph{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;font-family:var(--display);color:#C3C7CC;line-height:1.05;letter-spacing:1.5px}
+.slot .ph b{font-weight:400;font-size:20px}
+.slot .ph i{font-style:normal;font-size:17px}
+.slot input:placeholder-shown ~ .ph{display:flex}
+.slot .tag{position:absolute;top:5px;left:0;right:0;text-align:center;font-size:9.5px;letter-spacing:1.4px;text-transform:uppercase;font-weight:700;color:var(--muted);pointer-events:none}
+.slot input:placeholder-shown ~ .tag{display:none}
+.minis{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.mini{border:1px solid var(--line);background:var(--bg);font:600 12.5px var(--body);padding:6px 10px;min-height:34px;cursor:pointer;color:var(--ink)}
+.mini:disabled{opacity:.4;cursor:default}
+.acc{border:1px solid var(--line);background:var(--s1);margin-top:8px}
+.acc>button{width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;border:0;background:none;text-align:left;min-height:48px;cursor:pointer;color:var(--ink)}
+.acc>button b{font-family:var(--display);font-weight:400;font-size:20px;letter-spacing:1px;display:block;line-height:1.1}
+.acc>button span span{font-size:12.5px;color:var(--muted)}
+.acc>button svg{margin-left:auto;flex:none;transition:transform .2s}
+.acc.open>button svg{transform:rotate(180deg)}
+.lr{display:grid;grid-template-columns:52px 60px 1fr auto;align-items:center;gap:6px;padding:8px 12px;background:var(--bg);border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.lr .w{font-family:var(--display);font-size:22px;color:var(--ink);letter-spacing:1px}
+.lr .tg{font-size:9.5px;letter-spacing:1.3px;text-transform:uppercase;font-weight:700;background:var(--s2);padding:2px 6px;color:var(--ink)}
+.lr.top{background:var(--mint)}.lr.top .tg{background:var(--ink);color:var(--on)}
+
+/* header and exercise list */
+.hdr{padding:20px 16px 14px;display:flex;flex-direction:column;gap:12px;border-bottom:1px solid var(--line)}
+.brand{font-size:10px;letter-spacing:3.5px;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.hdr h1{font-family:var(--display);font-weight:400;font-size:44px;line-height:.95;letter-spacing:1.5px;margin:4px 0 0}
+.client{width:100%;border:1px solid var(--line);background:var(--bg);font:16px var(--body);padding:11px 12px;color:var(--ink)}
+.client:focus{outline:0;border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.exs{display:flex;flex-direction:column;border:1px solid var(--line)}
+.exi{display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--s1);border-bottom:1px solid var(--line)}
+.exi:last-child{border-bottom:0}
+.exi.cur{background:var(--bg)}
+.exi .no{font-family:var(--display);font-size:20px;background:var(--mint);padding:2px 7px 0;line-height:1.1;flex:none}
+.exi .nm{flex:1;font-weight:600;font-size:14px}
+.exi .nm small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.exi .st{font-size:9.5px;letter-spacing:1.2px;text-transform:uppercase;font-weight:700;color:var(--muted)}
+.mini2{border:1px solid var(--line);background:var(--bg);font:600 12px var(--body);padding:0 10px;height:32px;cursor:pointer;color:var(--ink)}
+.mini2:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.toast{font-size:12.5px;color:var(--muted);text-align:center;min-height:18px;margin-top:8px}
+.foot{font-size:10px;letter-spacing:3.5px;text-transform:uppercase;font-weight:700;color:var(--dim);text-align:center;padding:16px 0 22px}
+.ov{position:fixed;inset:0;background:rgba(47,59,74,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center;padding:16px}
+@media (min-width:600px){.ov{align-items:center}}
+.modal{position:relative;width:100%;max-width:420px;background:var(--bg);border:1.5px solid var(--ink);padding:20px 16px 18px}
+.modal h3{font-family:var(--display);font-weight:400;font-size:30px;letter-spacing:1px;margin:0 0 6px;line-height:1}
+.modal .md{margin:0 0 14px;color:var(--muted);font-size:14px}
+.modal .lab{display:block}
+.mx{position:absolute;top:8px;right:8px;width:40px;height:40px;border:0;background:none;font-size:18px;cursor:pointer;color:var(--ink)}
+.merr{min-height:18px;margin:6px 0 8px;font-size:13px;color:#C5221F}
+.copybox{position:fixed;left:-9999px;top:0;width:1px;height:1px}
+.mail{font-size:12px;color:var(--muted);text-align:center;margin-top:4px}
+</style>
+
+<main class="phone">
+  <header class="hdr">
+    <div><div class="brand">40X0 Training</div><h1>1RM &amp; Load Planner</h1></div>
+    <input class="client" id="client" placeholder="Client name" autocomplete="off" aria-label="Client name">
+    <div id="exList"></div>
+  </header>
+
+  <div class="bar"><span class="n">01</span><h2>Estimated 1-rep max</h2></div>
+  <div class="wrap">
+    <div class="lab">Exercise</div>
+    <div class="chipwrap">
+      <button class="arr l" id="arrL" type="button" aria-label="Scroll exercises left" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <div class="chips" id="chips" role="group" aria-label="Exercise"></div>
+      <button class="arr r" id="arrR" type="button" aria-label="Scroll exercises right" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+    <input class="txt" id="custom" placeholder="Type an exercise name" autocomplete="off" hidden aria-label="Custom exercise">
+
+    <section class="card" id="topCard" aria-labelledby="topT">
+      <span class="t" id="topT">Top set</span>
+      <button class="clr" id="clrTop" type="button" hidden>Clear</button>
+      <div class="row">
+        <label class="fld" for="wt"><input id="wt" inputmode="decimal" placeholder="lbs" maxlength="6" autocomplete="off" aria-label="Top set weight"><span class="sfx u">lbs</span></label>
+        <span class="times" aria-hidden="true">×</span>
+        <label class="fld" for="rp"><input id="rp" inputmode="numeric" placeholder="reps" maxlength="2" autocomplete="off" aria-label="Top set reps"><span class="sfx">reps</span></label>
+      </div>
+    </section>
+
+    <section class="drop" id="knownCard">
+      <button class="drop-h" id="knBtn" type="button" aria-expanded="false" aria-controls="knBody">
+        <span>Know Your 1RM?</span>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <div class="drop-b" id="knBody" hidden>
+        <button class="clr" id="clrKn" type="button" hidden>Clear</button>
+        <div class="row one">
+          <label class="fld" for="kn"><input id="kn" inputmode="decimal" placeholder="lbs" maxlength="6" autocomplete="off" aria-label="Known 1-rep max"><span class="sfx u">lbs</span></label>
+        </div>
+        <p class="help" style="margin:8px 0 0">Entering a known max replaces the top set.</p>
+      </div>
+    </section>
+
+    <p class="hint" id="hint"></p>
+    <div class="result" id="res"><span class="k">Estimated 1-rep max</span><span class="v"><span id="rv"></span><small class="u">lbs</small></span><span class="sub" id="rs"></span></div>
+  </div>
+
+  <div class="sec2">
+    <div class="bar"><span class="n">02</span><h2>Sets and reps</h2>
+      <div class="seg" role="group" aria-label="Rep scheme"><button id="mStd" type="button">Standard</button><button id="mCx" type="button">Complex</button></div>
+    </div>
+    <div class="wrap">
+      <p class="help" id="help"></p>
+      <section class="card" id="stdCard" aria-labelledby="stdT">
+        <span class="t" id="stdT">Target sets and reps</span>
+        <button class="clr" id="clrStd" type="button" hidden>Clear</button>
+        <div class="row">
+          <label class="fld" for="ts"><input id="ts" inputmode="numeric" placeholder="sets" maxlength="2" autocomplete="off" aria-label="Target sets"><span class="sfx">sets</span></label>
+          <span class="times" aria-hidden="true">×</span>
+          <label class="fld" for="tr"><input id="tr" inputmode="numeric" placeholder="reps" maxlength="2" autocomplete="off" aria-label="Target reps"><span class="sfx">reps</span></label>
+        </div>
+      </section>
+      <section class="card" id="cxCard" aria-labelledby="cxT" hidden>
+        <span class="t" id="cxT">Reps per set</span>
+        <button class="clr" id="clrCx" type="button" hidden>Clear</button>
+        <div class="slots" id="slots"></div>
+        <div class="minis"><button class="mini" id="addSlot" type="button">+ Add a set</button><button class="mini" id="rmSlot" type="button">− Remove a set</button></div>
+        <p class="help" style="margin:8px 0 0">1 to 15 reps per set. Leave unused slots blank.</p>
+      </section>
+      <div id="stdOut">
+        <div class="result" id="res2"><span class="k" id="rk2">Estimated rep max</span><span class="v"><span id="rv2"></span><small class="u">lbs</small></span><span class="sub" id="rs2"></span></div>
+        <div class="acc" id="acc" hidden>
+          <button id="accBtn" type="button" aria-expanded="false"><span><b>General Step Loading</b><span id="accSub"></span></span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+          <div id="lad" hidden></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec2" id="sec3"></div>
+  <div class="foot">40X0 Training · Move Better</div>
+  <div class="ov" id="mailOv" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mailT">
+      <button class="mx" id="mailX" type="button" aria-label="Close">✕</button>
+      <div id="mailForm">
+        <h3 id="mailT">Email plan</h3>
+        <p class="md" id="mailDesc"></p>
+        <label class="lab" for="mailTo">Send to</label>
+        <input class="client" id="mailTo" type="email" inputmode="email" autocomplete="email" placeholder="name@email.com">
+        <p class="merr" id="mailErr" aria-live="polite"></p>
+        <button class="btn" id="mailSend" type="button" style="width:100%">Send</button>
+      </div>
+      <div id="mailDone" hidden>
+        <h3>Plan sent</h3>
+        <p class="md" id="mailDoneTxt"></p>
+        <button class="btn" id="mailOk" type="button" style="width:100%">Done</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const PCT = {1:1.00,2:0.94,3:0.90,4:0.88,5:0.85,6:0.83,7:0.80,8:0.78,9:0.76,10:0.74,11:0.72,12:0.70,13:0.68,14:0.67,15:0.66,16:0.65,17:0.63,18:0.62,19:0.61,20:0.60};
+const STEP = {2:0.05,3:0.05,4:0.075,5:0.10,6:0.125,7:0.15,8:0.175,9:0.20,10:0.225,11:0.25,12:0.275};
+const WEEKS = [{ label: "Week 1", tag: "Building In", pct: -0.05 }, { label: "Week 2", tag: "Coordinating", pct: 0 }, { label: "Week 3", tag: "Expressing", pct: 0.025 }, { label: "Week 4", tag: "Peaking", pct: 0.05 }];
+const WARM = [{ reps: 6, pct: 0.5 }, { reps: 4, pct: 0.75 }, { reps: 2, pct: 0.9 }];
+const LOWER = ["Front Squat", "Squat", "Deadlift"], UPPER = ["Overhead Press", "Incline Press", "Bench Press", "Dips / Decline", "Chin-up"];
+const MAX_EX = 8;
+
+const blank = () => ({ ex: "", custom: "", isCustom: false, wt: "", wtLbs: null, rp: "", kn: "", knLbs: null, knOpen: false, mode: "standard", ts: "", tr: "", slots: Array(8).fill(""), unit: "lbs", micro: true, warm: false, weeks: WEEKS.slice(0, 3).map(w => ({ pct: w.pct, sets: null })), stepOpen: false });
+const S = { client: "", list: [blank()], cur: 0 };
+const X = () => S.list[S.cur];
+
+/* ---------- math ---------- */
+const fmt = x => String(+(+x).toFixed(2));
+const half = x => Math.round(x * 2) / 2;
+// Micro plates: nearest half (lbs or kg). No micro plates: nearest 5 lbs or nearest 2.5 kg (a 1.25 kg plate per side).
+const roundL = (v, e) => e.micro ? Math.round(v * 2) / 2 : e.unit === "kg" ? Math.round(v / 2.5) * 2.5 : Math.round(v / 5) * 5;
+const KG = 2.20462;
+const fac = e => e.unit === "kg" ? 1 / KG : 1;
+const ladder = (top, n) => { if (n === 1) return [top]; const b = top * (1 - (STEP[n] ?? 0.1)); return Array.from({ length: n }, (_, i) => b + (top - b) * (i / (n - 1))); };
+function plates(w, e) {
+  const list = e.unit === "lbs" ? [45, 35, 25, 10, 5, 2.5].concat(e.micro ? [1, 0.5, 0.25] : []) : [25, 20, 15, 10, 5, 2.5, 1.25].concat(e.micro ? [1, 0.5, 0.25] : []);
+  let per = (w - (e.unit === "lbs" ? 45 : 20)) / 2;
+  if (per < -1e-6) return "Under bar"; if (per < 1e-6) return "Bar only";
+  const out = []; for (const p of list) while (per >= p - 1e-6) { out.push(p); per -= p; }
+  return out.map(fmt).join(", ");
+}
+const nameOf = e => (e.isCustom ? e.custom.trim() : e.ex) || "";
+function calc(e) {
+  const k = e.knLbs ? e.knLbs * fac(e) : NaN, w = e.wtLbs ? e.wtLbs * fac(e) : NaN, r = parseInt(e.rp, 10);
+  const src = k > 0 ? "known" : (w > 0 && r >= 1 && r <= 20 ? "top" : null);
+  const e1 = src === "known" ? k : src === "top" ? w / PCT[r] : null;
+  const out = { e1, src, r, std: e.mode === "standard" };
+  if (!e1) return out;
+  const tsn = parseInt(e.ts, 10), trn = parseInt(e.tr, 10);
+  if (out.std) {
+    if (!(tsn >= 2 && tsn <= 12 && trn >= 1 && trn <= 20)) return out;
+    out.ts = tsn; out.tr = trn; out.rm = e1 * PCT[trn];
+    out.ladder = ladder(out.rm, tsn).map(v => roundL(v, e));
+    out.weeks = e.weeks.map((wk, i) => {
+      const sets = wk.sets ?? tsn, raw = ladder(out.rm * (1 + wk.pct), sets);
+      return { ...WEEKS[i], pct: wk.pct, sets, rows: raw.map(v => ({ reps: trn, load: roundL(v, e) })), wu: WARM.map(x => ({ reps: x.reps, load: roundL(raw[0] * x.pct, e) })) };
+    });
+  } else {
+    const reps = e.slots.map(v => parseInt(v, 10)).filter(v => v >= 1 && v <= 15);
+    if (reps.length < 1) return out;
+    out.cx = reps;
+    out.weeks = e.weeks.map((wk, i) => {
+      const raw = reps.map(rr => e1 * PCT[rr] * (1 + wk.pct));
+      return { ...WEEKS[i], pct: wk.pct, sets: reps.length, rows: raw.map((v, j) => ({ reps: reps[j], load: roundL(v, e) })), wu: WARM.map(x => ({ reps: x.reps, load: roundL(raw[0] * x.pct, e) })) };
+    });
+  }
+  return out;
+}
+
+/* ---------- inputs: fit numbers to their text ---------- */
+const ctx = document.createElement("canvas").getContext("2d");
+function fit(el) {
+  if (!el.value) { el.style.width = "100%"; return; }
+  const cs = getComputedStyle(el);
+  ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  el.style.width = Math.ceil(ctx.measureText(el.value).width + (parseFloat(cs.letterSpacing) || 0) * el.value.length + 2) + "px";
+}
+const fitAll = () => document.querySelectorAll(".fld input").forEach(fit);
+const clean = (v, dec) => { v = v.replace(dec ? /[^0-9.]/g : /[^0-9]/g, ""); if (dec) { const p = v.split("."); v = p.shift() + (p.length ? "." + p.join("").slice(0, 1) : ""); } return v; };
+
+/* ---------- render pieces ---------- */
+function drawList() {
+  const rows = S.list.map((e, i) => {
+    const c = calc(e), nm = nameOf(e) || "New exercise";
+    const sub = c.e1 ? (c.std ? (c.ts ? `${c.ts} sets of ${c.tr} · ` : "") : (c.cx ? `Complex ${c.cx.join("/")} · ` : "")) + `ES1RM ${fmt(half(c.e1))} ${e.unit}` : "Not filled in yet";
+    return `<div class="exi ${i === S.cur ? "cur" : ""}"><span class="no">${i + 1}</span><span class="nm">${esc(nm)}<small>${sub}</small></span>${i === S.cur ? '<span class="st">Editing</span>' : `<button class="mini2" type="button" data-edit="${i}">Edit</button><button class="mini2" type="button" data-del="${i}" aria-label="Remove ${esc(nm)}">✕</button>`}</div>`;
+  }).join("");
+  $("exList").innerHTML = S.list.length > 1 ? `<div class="lab">This session</div><div class="exs">${rows}</div>` : "";
+}
+function drawChips() {
+  const e = X();
+  $("chips").innerHTML = [...LOWER, ...UPPER].map(p => `<button class="chip ${!e.isCustom && e.ex === p ? "on" : ""}" data-ex="${p}" type="button">${p}</button>`).join("")
+    + `<button class="chip ${e.isCustom ? "on" : ""}" data-ex="__custom" type="button">+ Custom</button>`;
+  $("custom").hidden = !e.isCustom; $("custom").value = e.custom;
+}
+function drawSlots() {
+  const e = X();
+  $("slots").innerHTML = e.slots.map((v, i) => `<label class="slot fld" for="s${i}"><input id="s${i}" data-i="${i}" inputmode="numeric" maxlength="2" placeholder=" " value="${v}" autocomplete="off" aria-label="Reps for set ${i + 1}"><span class="sfx">reps</span><span class="ph" aria-hidden="true"><b>Set ${i + 1}</b><i>Reps</i></span><span class="tag" aria-hidden="true">Set ${i + 1}</span></label>`).join("");
+  $("addSlot").disabled = e.slots.length >= 12;
+  $("rmSlot").hidden = e.slots.length <= 8;
+  document.querySelectorAll("#slots input").forEach(fit);
+}
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+function loadInputs() {
+  const e = X();
+  $("client").value = S.client;
+  ["wt", "rp", "kn", "ts", "tr"].forEach(k => $(k).value = e[k]);
+  $("knBody").hidden = !e.knOpen; $("knBtn").setAttribute("aria-expanded", e.knOpen);
+  drawChips(); drawSlots(); fitAll(); update();
+}
+
+function update() {
+  const e = X(), c = calc(e), nm = nameOf(e), u = e.unit;
+  document.querySelectorAll(".u").forEach(el => el.textContent = u);
+  $("wt").placeholder = u; $("kn").placeholder = u;
+  const usingKnown = c.src === "known";
+  $("topCard").classList.toggle("off", usingKnown);
+  $("knownCard").classList.toggle("off", !usingKnown && !!(e.wt || e.rp));
+  $("clrTop").hidden = !(e.wt || e.rp); $("clrKn").hidden = !e.kn;
+  $("hint").textContent = usingKnown ? "Using the known 1RM. Clear it to go back to the top set." : "";
+  $("res").classList.toggle("empty", !c.e1);
+  $("rv").textContent = c.e1 ? fmt(half(c.e1)) : "—";
+  $("rs").textContent = !c.e1 ? "Enter a top set or a known 1RM" : (nm ? nm + " · " : "") + (usingKnown ? "Entered directly" : `${e.wt} ${u} for ${c.r} rep${c.r > 1 ? "s" : ""}`);
+
+  const std = e.mode === "standard";
+  $("mStd").classList.toggle("on", std); $("mCx").classList.toggle("on", !std);
+  $("mStd").setAttribute("aria-pressed", std); $("mCx").setAttribute("aria-pressed", !std);
+  $("stdCard").hidden = !std; $("cxCard").hidden = std; $("stdOut").hidden = !std;
+  $("clrStd").hidden = !(e.ts || e.tr); $("clrCx").hidden = !e.slots.some(Boolean);
+  $("help").textContent = c.e1 ? `Using the ${fmt(half(c.e1))} ${u} ES1RM. ${std ? "Enter target sets and reps." : "Enter the reps for each set."}` : "Finish step 01 to see loads here.";
+  const trn = parseInt(e.tr, 10);
+  $("rk2").textContent = trn >= 1 && trn <= 20 ? `Estimated ${trn}-rep max` : "Estimated rep max";
+  $("res2").classList.toggle("empty", !c.rm);
+  if (c.rm) {
+    $("rv2").textContent = fmt(half(c.rm));
+    $("rs2").textContent = `${c.ts} sets of ${c.tr} · from the ${fmt(half(c.e1))} ${u} ES1RM`;
+    $("acc").hidden = false; $("acc").classList.toggle("open", e.stepOpen);
+    $("accBtn").setAttribute("aria-expanded", e.stepOpen);
+    $("accSub").textContent = `${c.ts} sets of ${c.tr} reps · ${fmt(c.ladder[0])} to ${fmt(c.ladder[c.ts - 1])} ${u} · spread ${Math.round((STEP[c.ts] ?? 0.1) * 100)}%`;
+    $("lad").hidden = !e.stepOpen;
+    $("lad").innerHTML = c.ladder.map((w, i) => `<div class="lr ${i === c.ts - 1 ? "top" : ""}"><span>Set ${i + 1}</span><span>${c.tr} rep${c.tr > 1 ? "s" : ""}</span><span class="w">${fmt(w)} ${u}</span>${i === c.ts - 1 ? '<span class="tg">Top set</span>' : i === 0 ? '<span class="tg">Start</span>' : "<span></span>"}</div>`).join("");
+  } else {
+    $("rv2").textContent = "—";
+    $("rs2").textContent = !c.e1 ? "Waiting on step 01" : "Enter 2 to 12 sets and 1 to 20 reps";
+    $("acc").hidden = true;
+  }
+  drawPlan(e, c); drawList();
+}
+
+function seg(key, opts, e) { return `<span class="sg">${opts.map(([v, l]) => `<button type="button" data-set="${key}" data-val="${v}" class="${String(e[key]) === String(v) ? "on" : ""}">${l}</button>`).join("")}</span>`; }
+function drawPlan(e, c) {
+  const n = e.weeks.length, u = e.unit, nm = nameOf(e);
+  const from = c.rm ? `From ES${c.tr}RM ${fmt(half(c.rm))} ${u}` : c.cx ? `From ES1RM ${fmt(half(c.e1))} ${u}` : "";
+  let h = `<div class="bar"><span class="n">03</span><h2>${n} Week Phase Plan</h2><span class="from">${from}</span></div><div class="wrap" style="gap:0">`;
+  if (!c.weeks) {
+    $("sec3").innerHTML = h + `<p class="help" style="margin:0">Finish steps 01 and 02 to build the plan.</p></div>`;
+    return;
+  }
+  const rule = nm === "Chin-up" ? { show: false } : nm === "Dips / Decline" ? { show: true, note: "If decline press" } : { show: true, note: "" };
+  const first = 62;
+  h += `<div class="tw"><div class="pg" style="grid-template-columns:${first}px repeat(${n},minmax(0,1fr))${n > 3 ? `;min-width:${first + n * 80}px` : ""}">`;
+  const wkBtn = n < 4 ? `<button class="wkb" type="button" data-wk="add">+ Week</button>` : `<button class="wkb" type="button" data-wk="rm">− Week</button>`;
+  h += `<div class="corner"><span class="cl">Unit</span>${seg("unit", [["lbs", "lbs"], ["kg", "kg"]], e)}<span class="cl">Micro</span>${seg("micro", [[true, "Yes"], [false, "No"]], e)}${wkBtn}</div>`;
+  c.weeks.forEach((w, k) => h += `<div class="hd"><span class="wk">${w.label}</span><span class="tg">${w.tag}</span><span class="ctl"><button class="pb" type="button" data-pct="${k}" data-d="-1" aria-label="Lower ${w.label}">−</button><span class="pct">${w.pct > 0 ? "+" : ""}${fmt(w.pct * 100)}%</span><button class="pb" type="button" data-pct="${k}" data-d="1" aria-label="Raise ${w.label}">+</button></span><button class="wub ${e.warm ? "on" : ""}" type="button" data-warm="1">${e.warm ? "▲" : "▼"} Warm-up</button></div>`);
+  if (e.warm) WARM.forEach((x, j) => { h += `<div class="lc">WU ${j + 1}<i>${x.reps} reps</i></div>`; c.weeks.forEach((w, k) => h += `<div class="wu"><span class="v" data-col="${k}">${fmt(w.wu[j].load)}<small>${u}</small></span></div>`); });
+  const maxSets = Math.max(...c.weeks.map(w => w.sets));
+  for (let i = 0; i < maxSets; i++) {
+    const reps = c.std ? c.tr : c.cx[i];
+    h += `<div class="lc">Set ${i + 1}<i>${reps} reps</i></div>`;
+    c.weeks.forEach((w, k) => {
+      if (i >= w.sets) { h += "<div></div>"; return; }
+      const top = i === w.sets - 1;
+      h += `<div class="${top ? "topc" : ""}"><span class="v" data-col="${k}">${fmt(w.rows[i].load)}<small>${u}</small></span>${top ? '<div class="tt">Top set</div>' : ""}</div>`;
+    });
+  }
+  if (c.std) {
+    h += `<div class="lc">Sets</div>`;
+    c.weeks.forEach((w, k) => h += `<div class="sets"><span class="ctl" style="justify-content:center"><button class="pb" type="button" data-sets="${k}" data-d="-1" aria-label="Fewer sets">−</button><span class="n">${w.sets}</span><button class="pb" type="button" data-sets="${k}" data-d="1" aria-label="More sets">+</button></span></div>`);
+  }
+  if (rule.show) {
+    h += `<div class="lc">Plates<i>${rule.note || "Top set"}</i></div>`;
+    c.weeks.forEach(w => h += `<div class="plc">${plates(w.rows[w.rows.length - 1].load, e)}</div>`);
+  }
+  h += `</div></div><p class="note">${rule.show ? `Plates are per side on a ${u === "lbs" ? "45 lbs" : "20 kg"} bar. ` : ""}Warm-up sets are intended for A-Series lifts only.</p>`;
+  h += `<div class="acts"><button class="btn" type="button" id="copyBtn">Copy plan</button><button class="btn alt" type="button" id="mailBtn">Email plan</button>
+    <button class="btn alt" type="button" id="keepBtn" ${S.list.length >= MAX_EX ? "disabled" : ""}>Keep prescription<small>Same sets, reps, weeks</small></button><button class="btn alt" type="button" id="newBtn" ${S.list.length >= MAX_EX ? "disabled" : ""}>New prescription<small>Start fresh</small></button></div>
+    <p class="toast" id="toast" aria-live="polite"></p></div>`;
+  $("sec3").innerHTML = h;
+  alignCols();
+}
+// Size every load box in a week to that week's widest load: units line up down the column and the stack sits centered.
+function alignCols() {
+  const cols = {};
+  document.querySelectorAll("#sec3 .v[data-col]").forEach(el => { el.style.width = ""; (cols[el.dataset.col] = cols[el.dataset.col] || []).push(el); });
+  Object.values(cols).forEach(list => { const w = Math.ceil(Math.max(...list.map(el => el.getBoundingClientRect().width))); list.forEach(el => el.style.width = w + "px"); });
+}
+window.addEventListener("resize", alignCols);
+if (document.fonts) document.fonts.ready.then(alignCols);
+
+/* ---------- plan text ---------- */
+function planText() {
+  const out = ["40X0 Training · Phase Plan"];
+  if (S.client.trim()) out.push("Client: " + S.client.trim());
+  S.list.forEach((e, i) => {
+    const c = calc(e); if (!c.weeks) return;
+    const u = e.unit, nm = nameOf(e) || `Exercise ${i + 1}`;
+    out.push("", `${nm.toUpperCase()}`, `ES1RM ${fmt(half(c.e1))} ${u}` + (c.src === "known" ? " (known)" : ` (from ${e.wt} ${u} for ${c.r} reps)`));
+    out.push(c.std ? `${c.ts} sets of ${c.tr} · ES${c.tr}RM ${fmt(half(c.rm))} ${u}` : `Complex reps: ${c.cx.join(", ")}`);
+    c.weeks.forEach(w => {
+      out.push(`${w.label} (${w.tag}, ${w.pct > 0 ? "+" : ""}${fmt(w.pct * 100)}%): ` + w.rows.map(r => `${fmt(r.load)}×${r.reps}`).join(", ") + ` ${u}`);
+      if (e.warm) out.push("   Warm-up: " + w.wu.map(x => `${fmt(x.load)}×${x.reps}`).join(", ") + ` ${u}`);
+      if (nm !== "Chin-up") out.push("   Top set plates per side: " + plates(w.rows[w.rows.length - 1].load, e));
+    });
+  });
+  return out.join("\n");
+}
+async function copyText(msg) {
+  const t = planText(), toast = $("toast");
+  try { await navigator.clipboard.writeText(t); if (toast) toast.textContent = msg; return; } catch (err) {}
+  const ta = document.createElement("textarea"); ta.className = "copybox"; ta.value = t; document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand("copy"); } catch (err) {} ta.remove();
+  if (toast) toast.textContent = ok ? msg : "Copy was blocked here. Try again from the Claude app.";
+}
+
+/* ---------- exercise row arrows ---------- */
+const chipsEl = $("chips");
+function arrows() {
+  const max = chipsEl.scrollWidth - chipsEl.clientWidth;
+  $("arrL").hidden = chipsEl.scrollLeft <= 2;
+  $("arrR").hidden = chipsEl.scrollLeft >= max - 2;
+}
+chipsEl.addEventListener("scroll", arrows, { passive: true });
+window.addEventListener("resize", arrows);
+$("arrL").addEventListener("click", () => { const t = chipsEl.scrollLeft - chipsEl.clientWidth * 0.7; chipsEl.scrollTo({ left: t < 40 ? 0 : t }); });
+$("arrR").addEventListener("click", () => chipsEl.scrollBy({ left: chipsEl.clientWidth * 0.7 }));
+
+/* ---------- email: same system as the live calculator (/api/send-email on your site) ---------- */
+const fmtPctE = p => { const v = Math.round(p * 1000) / 10, a = Math.abs(v); return (v > 0 ? "+" : v < 0 ? "−" : "") + (Number.isInteger(a) ? String(a) : a.toFixed(1)) + "%"; };
+function emailData() {
+  const exercises = S.list.map((e, i) => {
+    const c = calc(e); if (!c.e1) return null;
+    const u = e.unit, nm = nameOf(e);
+    const rule = nm === "Chin-up" ? { show: false } : nm === "Dips / Decline" ? { show: true, note: "if Decline Press" } : { show: true, note: "" };
+    return {
+      title: nm || `Exercise ${i + 1}`, unit: u,
+      source: c.src === "known" ? "Known 1-rep max" : `${fmt(half(e.wtLbs * fac(e)))} ${u} for ${c.r} rep${c.r > 1 ? "s" : ""}`,
+      micro: e.micro, e1rm: fmt(half(c.e1)),
+      prescription: c.std ? (c.ts ? `${c.ts} sets of ${c.tr} reps` : null) : (c.cx ? `Complex: ${c.cx.join(", ")} reps` : null),
+      repMaxLabel: c.rm ? `Estimated ${c.tr}-rep max` : null, repMax: c.rm ? fmt(half(c.rm)) : null,
+      stepLoading: c.ladder ? `${c.ts} sets of ${c.tr} reps · ${fmt(c.ladder[0])} to ${fmt(c.ladder[c.ts - 1])} ${u}` : null,
+      mode: e.mode, showWarmups: e.warm,
+      plates: rule.show && c.weeks ? { note: rule.note, bar: `${u === "lbs" ? 45 : 20} ${u}`, label: "Top set", perWeek: c.weeks.map(w => plates(w.rows[w.rows.length - 1].load, e)) } : null,
+      weeks: c.weeks ? c.weeks.map(w => ({ label: w.label, tag: w.tag, pct: fmtPctE(w.pct),
+        rows: w.rows.map((r, j) => ({ reps: r.reps, load: fmt(r.load), top: j === w.rows.length - 1 })),
+        warmups: w.wu.map(x => ({ reps: x.reps, load: fmt(x.load) })) })) : []
+    };
+  }).filter(Boolean);
+  return { version: 2, clientName: S.client.trim() || null, exercises, limiting: null };
+}
+function openMail() {
+  const d = emailData();
+  if (!d.exercises.length) { const t = $("toast"); if (t) t.textContent = "Fill in steps 01 and 02 first, then email the plan."; return; }
+  $("mailDesc").textContent = `Sends ${d.exercises.length} exercise plan${d.exercises.length > 1 ? "s" : ""}${d.clientName ? " for " + d.clientName : ""} from aj@40x0training.com.`;
+  $("mailForm").hidden = false; $("mailDone").hidden = true; $("mailErr").textContent = "";
+  $("mailSend").disabled = false; $("mailSend").textContent = "Send";
+  $("mailOv").hidden = false; $("mailTo").focus();
+}
+const closeMail = () => { $("mailOv").hidden = true; };
+$("mailX").addEventListener("click", closeMail);
+$("mailOk").addEventListener("click", closeMail);
+$("mailOv").addEventListener("click", ev => { if (ev.target.id === "mailOv") closeMail(); });
+document.addEventListener("keydown", ev => { if (ev.key === "Escape" && !$("mailOv").hidden) closeMail(); });
+$("mailTo").addEventListener("keydown", ev => { if (ev.key === "Enter") $("mailSend").click(); });
+$("mailSend").addEventListener("click", async () => {
+  const to = $("mailTo").value.trim();
+  if (!/\S+@\S+\.\S+/.test(to)) { $("mailErr").textContent = "Enter a full email address, like name@email.com."; return; }
+  $("mailSend").disabled = true; $("mailSend").textContent = "Sending…"; $("mailErr").textContent = "";
+  try {
+    const res = await fetch("/api/send-email", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to, data: emailData() }) });
+    if (!res.ok) throw new Error("bad status");
+    $("mailDoneTxt").textContent = "Check the inbox for " + to + ".";
+    $("mailForm").hidden = true; $("mailDone").hidden = false; $("mailOk").focus();
+  } catch (err) {
+    $("mailErr").textContent = "The email didn't send. Check the connection and try again.";
+    $("mailSend").disabled = false; $("mailSend").textContent = "Send";
+  }
+});
+
+/* ---------- events ---------- */
+$("client").addEventListener("input", ev => { S.client = ev.target.value; });
+$("chips").addEventListener("click", ev => {
+  const b = ev.target.closest(".chip"); if (!b) return; const e = X();
+  if (b.dataset.ex === "__custom") { e.isCustom = !e.isCustom; }
+  else { e.isCustom = false; e.ex = e.ex === b.dataset.ex ? "" : b.dataset.ex; }
+  drawChips(); if (e.isCustom) $("custom").focus(); update();
+});
+$("custom").addEventListener("input", ev => { X().custom = ev.target.value; update(); });
+[["wt", true], ["rp", false], ["kn", true], ["ts", false], ["tr", false]].forEach(([k, dec]) =>
+  $(k).addEventListener("input", ev => {
+    let v = clean(ev.target.value, dec); if (!dec) v = v.slice(0, 2); ev.target.value = v;
+    const e = X(); e[k] = v;
+    // Weights are kept in lbs underneath, so switching units converts them instead of relabeling them.
+    if (k === "wt" || k === "kn") e[k + "Lbs"] = parseFloat(v) > 0 ? parseFloat(v) / fac(e) : null;
+    fit(ev.target); update();
+  }));
+$("slots").addEventListener("input", ev => {
+  const el = ev.target; const v = clean(el.value, false).slice(0, 2); el.value = v; X().slots[+el.dataset.i] = v; fit(el); update();
+  // Jump to the next box once the number is complete: any single digit from 2 to 9, or two digits.
+  // A lone "1" waits, since it could be 1 or the start of 10 to 15.
+  if (v.length === 2 || (v.length === 1 && v !== "1")) {
+    const next = $("s" + (+el.dataset.i + 1));
+    if (next) { next.focus(); next.select(); }
+  }
+});
+$("knBtn").addEventListener("click", () => { const e = X(); e.knOpen = !e.knOpen; $("knBody").hidden = !e.knOpen; $("knBtn").setAttribute("aria-expanded", e.knOpen); if (e.knOpen) { fit($("kn")); $("kn").focus(); } });
+$("clrTop").addEventListener("click", () => { const e = X(); e.wt = e.rp = ""; e.wtLbs = null; $("wt").value = $("rp").value = ""; fitAll(); update(); $("wt").focus(); });
+$("clrKn").addEventListener("click", () => { X().kn = ""; X().knLbs = null; $("kn").value = ""; fitAll(); update(); $("kn").focus(); });
+$("clrStd").addEventListener("click", () => { const e = X(); e.ts = e.tr = ""; $("ts").value = $("tr").value = ""; fitAll(); update(); $("ts").focus(); });
+$("clrCx").addEventListener("click", () => { const e = X(); e.slots = e.slots.map(() => ""); drawSlots(); update(); });
+$("addSlot").addEventListener("click", () => { const e = X(); if (e.slots.length < 12) { e.slots.push(""); drawSlots(); update(); } });
+$("rmSlot").addEventListener("click", () => { const e = X(); if (e.slots.length > 8) { e.slots.pop(); drawSlots(); update(); } });
+$("mStd").addEventListener("click", () => { X().mode = "standard"; update(); requestAnimationFrame(fitAll); });
+$("mCx").addEventListener("click", () => { X().mode = "complex"; update(); requestAnimationFrame(() => document.querySelectorAll("#slots input").forEach(fit)); });
+$("accBtn").addEventListener("click", () => { const e = X(); e.stepOpen = !e.stepOpen; update(); });
+
+$("exList").addEventListener("click", ev => {
+  const ed = ev.target.closest("[data-edit]"), dl = ev.target.closest("[data-del]");
+  if (ed) { S.cur = +ed.dataset.edit; loadInputs(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  if (dl) {
+    if (!dl.dataset.armed) { dl.dataset.armed = "1"; dl.textContent = "Remove?"; setTimeout(() => { if (dl.isConnected) { delete dl.dataset.armed; dl.textContent = "✕"; } }, 2500); return; }
+    const i = +dl.dataset.del; S.list.splice(i, 1); if (S.cur > i) S.cur--; S.cur = Math.min(S.cur, S.list.length - 1); loadInputs();
+  }
+});
+$("sec3").addEventListener("click", ev => {
+  const b = ev.target.closest("button"); if (!b) return; const e = X();
+  if (b.id === "copyBtn") { copyText("Plan copied. Paste it into a text, email or notes."); return; }
+  if (b.id === "mailBtn") { openMail(); return; }
+  if (b.id === "keepBtn" || b.id === "newBtn") {
+    if (S.list.length >= MAX_EX) return;
+    const nx = blank();
+    if (b.id === "keepBtn") Object.assign(nx, { mode: e.mode, ts: e.ts, tr: e.tr, slots: e.slots.slice(), unit: e.unit, micro: e.micro, warm: e.warm, weeks: e.weeks.map(w => ({ ...w })) });
+    S.list.push(nx); S.cur = S.list.length - 1; loadInputs(); window.scrollTo({ top: 0, behavior: "smooth" }); return;
+  }
+  if (b.dataset.set) {
+    const v = b.dataset.val; e[b.dataset.set] = v === "true" ? true : v === "false" ? false : v;
+    if (b.dataset.set === "unit") {
+      const show = lbs => lbs ? fmt(half(lbs * fac(e))) : "";
+      e.wt = show(e.wtLbs); e.kn = show(e.knLbs);
+      $("wt").value = e.wt; $("kn").value = e.kn; fitAll();
+    }
+  }
+  else if (b.dataset.wk === "add" && e.weeks.length < 4) e.weeks.push({ pct: WEEKS[e.weeks.length].pct, sets: null });
+  else if (b.dataset.wk === "rm" && e.weeks.length > 3) e.weeks.pop();
+  else if (b.dataset.pct) { const w = e.weeks[+b.dataset.pct]; w.pct = Math.round((w.pct + 0.005 * +b.dataset.d) * 10000) / 10000; }
+  else if (b.dataset.sets) { const w = e.weeks[+b.dataset.sets]; w.sets = Math.min(12, Math.max(2, (w.sets ?? parseInt(e.ts, 10)) + +b.dataset.d)); }
+  else if (b.dataset.warm) e.warm = !e.warm;
+  else return;
+  update();
+});
+
+loadInputs(); arrows();
+if (document.fonts) document.fonts.ready.then(() => { fitAll(); arrows(); });
+}
+</script>
+
+</body>
+</html>
